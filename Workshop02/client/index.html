@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Workshop 02 - Courses</title>
+
+    <script>
+      const API_URL = "http://localhost:3001/course";
+
+      /* ========= CREATE COURSE ========= */
+      function createCourse() {
+        const name = document.getElementById("name").value;
+        const credits = document.getElementById("credits").value;
+
+        const ajax = new XMLHttpRequest();
+        ajax.open("POST", API_URL);
+        ajax.setRequestHeader("Content-Type", "application/json");
+
+        ajax.onload = function () {
+          alert("Course created successfully");
+          document.getElementById("name").value = "";
+          document.getElementById("credits").value = "";
+        };
+
+        ajax.onerror = function () {
+          alert("Error creating course");
+        };
+
+        ajax.send(
+          JSON.stringify({
+            name: name,
+            credits: credits,
+          }),
+        );
+      }
+
+      /* ========= LIST COURSES ========= */
+      function listCourses() {
+        const ajax = new XMLHttpRequest();
+        ajax.open("GET", API_URL);
+
+        ajax.onload = function () {
+          const courses = JSON.parse(ajax.responseText);
+          let html = "";
+
+          courses.forEach((course) => {
+            html += `<li>
+              ${course.name} - ${course.credits} credits
+            </li>`;
+          });
+
+          document.getElementById("courses").innerHTML = html;
+        };
+
+        ajax.onerror = function () {
+          alert("Error loading courses");
+        };
+
+        ajax.send();
+      }
+    </script>
+  </head>
+
+  <body>
+    <h2>Crear Cursos</h2>
+
+    <label>Nombre:</label><br />
+    <input type="text" id="name" /><br /><br />
+
+    <label>Creditos:</label><br />
+    <input type="number" id="credits" /><br /><br />
+
+    <button onclick="createCourse()">Agregar Curso</button>
+    <h2>Lista de cursos</h2>
+    <button onclick="listCourses()">Ver Cursos</button>
+
+    <ul id="courses"></ul>
+  </body>
+</html>
