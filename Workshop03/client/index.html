@@ -1,0 +1,139 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Workshop 3</title>
+  </head>
+  <body>
+    <h1>Gestión de Profesores</h1>
+
+    <h3>Crear Profesor</h3>
+    <input type="text" id="nombre" placeholder="Nombre" />
+    <input type="text" id="apellidos" placeholder="Apellidos" />
+    <input type="text" id="cedula" placeholder="Cédula" />
+    <input type="number" id="edad" placeholder="Edad" />
+    <button onclick="crearProfesor()">Crear Profesor</button>
+
+    <h3>Lista de Profesores</h3>
+    <button onclick="cargarProfesores()">Ver Profesores</button>
+    <ul id="listaProfesores"></ul>
+
+    <hr />
+
+    <h1>Gestión de Cursos</h1>
+
+    <h3>Crear Curso</h3>
+    <input type="text" id="cursoNombre" placeholder="Nombre" />
+    <input type="text" id="codigo" placeholder="Código" />
+    <input type="text" id="descripcion" placeholder="Descripción" />
+
+    <select id="profesorSelect">
+      <option value="">Seleccione Profesor</option>
+    </select>
+
+    <button onclick="crearCurso()">Crear Curso</button>
+
+    <h3>Lista de Cursos</h3>
+    <button onclick="cargarCursos()">Ver Cursos</button>
+    <ul id="listaCursos"></ul>
+
+    <script>
+      //Profesor
+      async function crearProfesor() {
+        const profesor = {
+          nombre: document.getElementById("nombre").value,
+          apellidos: document.getElementById("apellidos").value,
+          cedula: document.getElementById("cedula").value,
+          edad: document.getElementById("edad").value,
+        };
+
+        await fetch("http://localhost:3001/profesor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(profesor),
+        });
+
+        alert("Profesor creado");
+        cargarProfesores();
+      }
+
+      async function cargarProfesores() {
+        const response = await fetch("http://localhost:3001/profesor");
+        const data = await response.json();
+
+        const lista = document.getElementById("listaProfesores");
+        const select = document.getElementById("profesorSelect");
+
+        lista.innerHTML = "";
+        select.innerHTML = '<option value="">Seleccione Profesor</option>';
+
+        data.forEach((p) => {
+          lista.innerHTML += `<li>${p.nombre} ${p.apellidos} - ${p.cedula}</li>`;
+          select.innerHTML += `<option value="${p._id}">${p.nombre} ${p.apellidos}</option>`;
+        });
+      }
+
+      //Curso
+      async function crearCurso() {
+        const curso = {
+          nombre: document.getElementById("cursoNombre").value,
+          codigo: document.getElementById("codigo").value,
+          descripcion: document.getElementById("descripcion").value,
+          profesorId: document.getElementById("profesorSelect").value,
+        };
+
+        await fetch("http://localhost:3001/course", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(curso),
+        });
+
+        alert("Curso creado");
+        cargarCursos();
+      }
+
+      async function cargarCursos() {
+        const response = await fetch("http://localhost:3001/course");
+        const data = await response.json();
+
+        const lista = document.getElementById("listaCursos");
+        lista.innerHTML = "";
+
+        data.forEach((c) => {
+          lista.innerHTML += `
+      <li>
+        <b>${c.nombre}</b> (${c.codigo}) <br>
+        ${c.descripcion} <br>
+        Profesor: ${c.profesorId ? c.profesorId.nombre : "Sin profesor"} <br>
+        <button onclick="eliminarCurso('${c._id}')">Eliminar</button>
+        <button onclick="editarCurso('${c._id}')">Editar</button>
+        <hr>
+      </li>
+    `;
+        });
+      }
+
+      async function eliminarCurso(id) {
+        await fetch(`http://localhost:3001/course?id=${id}`, {
+          method: "DELETE",
+        });
+
+        alert("Curso eliminado");
+        cargarCursos();
+      }
+
+      async function editarCurso(id) {
+        const nuevoNombre = prompt("Nuevo nombre del curso:");
+
+        await fetch(`http://localhost:3001/course?id=${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre: nuevoNombre }),
+        });
+
+        alert("Curso actualizado");
+        cargarCursos();
+      }
+    </script>
+  </body>
+</html>
